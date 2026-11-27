@@ -29,7 +29,7 @@ interface MemberProfileProps {
       year: number;
       link?: string;
     }>;
-    markdownContent?: string; // 添加完整的markdown内容
+    markdownContent?: string;
     social?: {
       icon: string;
       icon_pack: string;
@@ -40,7 +40,6 @@ interface MemberProfileProps {
   previousPage?: string | null;
 }
 
-// YouTube Shortcode Component
 interface YouTubeEmbedProps {
   videoId: string;
   title: string;
@@ -54,12 +53,12 @@ type SocialLink = {
 
 const YouTubeEmbed = ({ videoId, title }: YouTubeEmbedProps) => (
   <div className="my-8 w-full flex justify-center">
-    <div 
-      className="theme-surface rounded-lg overflow-hidden shadow-lg"
-      style={{ 
-        width: '100%', 
-        maxWidth: '1280px', 
-        aspectRatio: '16/9' 
+    <div
+      className="border theme-divider rounded-sm overflow-hidden bg-[var(--background-subtle)]"
+      style={{
+        width: '100%',
+        maxWidth: '960px',
+        aspectRatio: '16/9',
       }}
     >
       <iframe
@@ -74,13 +73,10 @@ const YouTubeEmbed = ({ videoId, title }: YouTubeEmbedProps) => (
   </div>
 );
 
-// Shortcode parser function
 const parseShortcodes = (content: string): string => {
-  // Replace YouTube shortcodes with placeholder that ReactMarkdown can handle
   return content.replace(
     /\{\{<\s*youtube\s+([^"\s]+)\s+"([^"]+)"\s*>\}\}/g,
-    (match, videoId, title) => {
-      // Return a custom HTML element that we can handle in ReactMarkdown components
+    (_match, videoId, title) => {
       return `<youtube-embed data-video-id="${videoId}" data-title="${title}"></youtube-embed>`;
     }
   );
@@ -154,14 +150,18 @@ const normalizeSocialLinks = (social: Array<Partial<SocialLink>> = []): SocialLi
     }));
 };
 
-export function MemberProfile({ member, onBack, previousPage }: MemberProfileProps) {
+export function MemberProfile({ member, previousPage }: MemberProfileProps) {
   const { language, t } = useLanguage();
   const { navigateTo } = useRouter();
-  const [resolvedSocialLinks, setResolvedSocialLinks] = useState<SocialLink[]>(() => normalizeSocialLinks(member.social));
+  const [resolvedSocialLinks, setResolvedSocialLinks] = useState<SocialLink[]>(() =>
+    normalizeSocialLinks(member.social)
+  );
 
   const handleBack = () => {
     if (previousPage === 'research') {
       navigateTo('research');
+    } else if (previousPage === 'publications') {
+      navigateTo('publications');
     } else {
       navigateTo('team');
     }
@@ -221,7 +221,7 @@ export function MemberProfile({ member, onBack, previousPage }: MemberProfilePro
           setResolvedSocialLinks(normalizeSocialLinks(extracted));
         }
       } catch (error) {
-        // Ignore fallback fetch errors to keep profile rendering stable.
+        // Ignore fallback fetch errors.
       }
     };
 
@@ -235,129 +235,126 @@ export function MemberProfile({ member, onBack, previousPage }: MemberProfilePro
   const hasEmailInSocial = socialLinks.some((item) => item.icon.toLowerCase() === 'envelope');
 
   return (
-    <div className="theme-page theme-page-gradient min-h-screen py-20">
-      <div
-        className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8"
-        style={{ paddingLeft: 'max(1rem, 2em)', paddingRight: 'max(1rem, 2em)' }}
-      >
-        {/* Back Button */}
+    <div className="theme-page min-h-screen pt-28 pb-24">
+      <div className="max-w-4xl mx-auto px-5 sm:px-8">
         <BackButton onClick={handleBack} label={t('team.backToTeam')} />
 
-        {/* Header - Resume Style */}
-        <div className="flex flex-col-reverse sm:flex-row justify-between gap-6 mb-12 sm:items-start items-center">
-          {/* Profile Details (Left) */}
-          <div className="flex-1 text-center sm:text-left text-[color:var(--foreground)] pt-1 sm:pt-2">
-            <h1 className="text-3xl lg:text-4xl font-semibold tracking-tight mb-2">
+        {/* Academic CV Header */}
+        <header className="flex flex-col-reverse sm:flex-row justify-between gap-8 pb-10 mb-10 border-b theme-divider sm:items-start items-start">
+          <div className="flex-1 min-w-0">
+            <p className="academic-kicker mb-2">
+              {language === 'zh' ? '个人主页 · RCV LAB' : 'Member Profile · RCV Lab'}
+            </p>
+            <h1 className="font-serif-academic text-3xl sm:text-4xl font-normal tracking-tight text-[color:var(--foreground)] mb-2">
               {language === 'zh' ? member.name : member.nameEn}
             </h1>
-            <p className="text-lg theme-soft mb-6 font-normal">
+            <p className="text-base theme-soft mb-6">
               {language === 'zh' ? member.title : member.titleEn}
             </p>
-            
-            {/* Contact Info - Minimal Inline Style */}
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-6 gap-y-3">
-               {member.email && !hasEmailInSocial && (
-                 <a
-                    href={`mailto:${member.email}`}
-                    className="flex items-center gap-2 theme-soft hover:text-[color:var(--foreground)] transition-colors text-sm sm:text-base"
-                  >
-                   <Mail className="h-4 w-4" />
-                   <span>{member.email}</span>
-                 </a>
-               )}
-               {socialLinks.map((item, index) => {
-                 const IconComponent = getSocialIcon(item.icon);
-                 const isMail = item.link.startsWith('mailto:');
-                 return (
+
+            {/* Inline Contact / Links */}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs font-mono-academic">
+              {member.email && !hasEmailInSocial && (
+                <a
+                  href={`mailto:${member.email}`}
+                  className="inline-flex items-center gap-1.5 theme-soft hover:text-[color:var(--accent-academic)] transition-colors"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  <span>{member.email}</span>
+                </a>
+              )}
+              {socialLinks.map((item, index) => {
+                const IconComponent = getSocialIcon(item.icon);
+                const isMail = item.link.startsWith('mailto:');
+                return (
                   <a
                     key={`${item.icon}-${index}`}
                     href={item.link}
-                     target={isMail ? undefined : '_blank'}
-                     rel={isMail ? undefined : 'noopener noreferrer'}
-                     className="flex items-center gap-2 theme-soft hover:text-[color:var(--foreground)] transition-colors text-sm sm:text-base"
-                   >
-                    <IconComponent className="h-4 w-4" />
+                    target={isMail ? undefined : '_blank'}
+                    rel={isMail ? undefined : 'noopener noreferrer'}
+                    className="inline-flex items-center gap-1.5 theme-soft hover:text-[color:var(--accent-academic)] transition-colors"
+                  >
+                    <IconComponent className="h-3.5 w-3.5" />
                     <span>{getSocialLabel(item.icon, item.link)}</span>
                   </a>
-                 );
-               })}
-             </div>
+                );
+              })}
+            </div>
           </div>
-          
-          {/* Smaller Profile Image (Right) */}
+
+          {/* Portrait */}
           <div className="flex-shrink-0">
             <ImageWithFallback
               src={member.image}
               alt={member.name}
-              className="w-28 h-28 sm:w-32 sm:h-32 lg:w-36 lg:h-36 rounded-lg object-cover shadow-md border border-[color:var(--border)]"
+              className="w-28 h-28 sm:w-32 sm:h-32 rounded-sm object-cover border theme-divider bg-[var(--background-subtle)]"
               loading="lazy"
             />
           </div>
-        </div>
+        </header>
 
-        {/* Divider */}
-        <div className="h-px theme-divider-glow my-10 w-full" />
+        {/* Body Content */}
+        <div className="overflow-x-hidden markdown-custom-wrapper">
+          <div className="markdown-body max-w-none">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              rehypePlugins={[rehypeRaw]}
+              components={{
+                a: ({ href, children }) => (
+                  <a href={href} target="_blank" rel="noopener noreferrer">
+                    {children}
+                  </a>
+                ),
+                img: ({ src, alt, width, ...props }) => {
+                  let imageSrc = src;
 
-        {/* Content - aligned with header */}
-        <div className="overflow-x-hidden">
-          <div className="markdown-custom-wrapper w-full">
-            <div className="markdown-body p-0 bg-transparent theme-soft max-w-none">
-                <ReactMarkdown 
-                  remarkPlugins={[remarkGfm]}
-                  rehypePlugins={[rehypeRaw]}
-                  components={{
-                    a: ({ href, children }) => (
-                      <a href={href} className="text-[#CB743B] hover:text-[#e08950] transition-colors" target="_blank" rel="noopener noreferrer">
-                        {children}
-                      </a>
-                    ),
-                    img: ({ src, alt, width, ...props }) => {
-                      // Handle image path resolution
-                      let imageSrc = src;
-                      
-                      if (src && src.startsWith('/assets/')) {
-                        imageSrc = getAssetUrl(src.replace('/assets/', ''));
-                      } else if (src && src.startsWith('/content/')) {
-                        imageSrc = getPublicUrl(src);
-                      } else if (src && !src.startsWith('http') && !src.startsWith('/') && !src.startsWith('data:')) {
-                        // Handle authors_research path mapping
-                        if (src.startsWith('authors_research/')) {
-                          imageSrc = getAssetUrl(`media/${src}`);
-                        } else {
-                          // If src is relative (starts with just filename), prepend the author's folder path
-                          imageSrc = getContentUrl(`authors/${member.id}/${src}`);
-                        }
-                      }
-                      
-                      return (
-                        <div className="my-6 flex flex-col items-center justify-center w-full" style={{ textAlign: 'center' }}>
-                          <ImageWithFallback 
-                            src={imageSrc} 
-                            alt={alt || 'Research image'} 
-                            className="rounded-lg shadow-lg"
-                            style={{ 
-                              maxWidth: width ? `min(100%, ${width}px)` : '100%',
-                              height: 'auto',
-                              display: 'block',
-                              margin: '0 auto'
-                            }}
-                            {...props}
-                          />
-                        </div>
-                      );
-                    },
-                    
-                    // Custom YouTube embed component
-                    'youtube-embed': ({ 'data-video-id': videoId, 'data-title': title }) => {
-                      return <YouTubeEmbed videoId={videoId as string} title={title as string} />;
-                    },
-                  } as any}
-                >
-                  {parseShortcodes(member.markdownContent || member.bio)}
-                </ReactMarkdown>
-              </div>
-            </div>
+                  if (src && src.startsWith('/assets/')) {
+                    imageSrc = getAssetUrl(src.replace('/assets/', ''));
+                  } else if (src && src.startsWith('/content/')) {
+                    imageSrc = getPublicUrl(src);
+                  } else if (
+                    src &&
+                    !src.startsWith('http') &&
+                    !src.startsWith('/') &&
+                    !src.startsWith('data:')
+                  ) {
+                    if (src.startsWith('authors_research/')) {
+                      imageSrc = getAssetUrl(`media/${src}`);
+                    } else {
+                      imageSrc = getContentUrl(`authors/${member.id}/${src}`);
+                    }
+                  }
+
+                  return (
+                    <div className="my-6 flex flex-col items-center justify-center w-full">
+                      <ImageWithFallback
+                        src={imageSrc}
+                        alt={alt || 'Research image'}
+                        className="rounded-sm border theme-divider"
+                        style={{
+                          maxWidth: width ? `min(100%, ${width}px)` : '100%',
+                          height: 'auto',
+                          display: 'block',
+                          margin: '0 auto',
+                        }}
+                        {...props}
+                      />
+                    </div>
+                  );
+                },
+                'youtube-embed': ({
+                  'data-video-id': videoId,
+                  'data-title': title,
+                }: {
+                  'data-video-id': string;
+                  'data-title': string;
+                }) => <YouTubeEmbed videoId={videoId} title={title} />,
+              } as any}
+            >
+              {parseShortcodes(member.markdownContent || member.bio)}
+            </ReactMarkdown>
           </div>
+        </div>
       </div>
     </div>
   );

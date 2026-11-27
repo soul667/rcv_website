@@ -4,29 +4,25 @@ import { BackButton } from '../BackButton';
 import { ImageWithFallback } from '../figma/ImageWithFallback';
 import { useState, useEffect, useCallback } from 'react';
 import { loadResearchAreas, ResearchArea } from '../../utils/researchLoader';
-import { Tag } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 
-// Load Noto Serif SC for elegant Chinese rendering
-const FONT_LINK_ID = 'noto-serif-sc-link';
-if (typeof document !== 'undefined' && !document.getElementById(FONT_LINK_ID)) {
-  const link = document.createElement('link');
-  link.id = FONT_LINK_ID;
-  link.rel = 'stylesheet';
-  link.href = 'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300&display=swap';
-  document.head.appendChild(link);
-}
-
 export function ResearchPage() {
   const { language, t } = useLanguage();
-  const { navigateTo } = useRouter();
+  const { navigateTo, pageData } = useRouter();
   const [areas, setAreas] = useState<ResearchArea[]>([]);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState<number>(() =>
+    typeof pageData?.areaIndex === 'number' ? pageData.areaIndex : 0
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [animating, setAnimating] = useState(false);
+
+  useEffect(() => {
+    if (typeof pageData?.areaIndex === 'number') {
+      setActiveIndex(pageData.areaIndex);
+    }
+  }, [pageData]);
 
   useEffect(() => {
     const loadData = async () => {
@@ -44,21 +40,21 @@ export function ResearchPage() {
     loadData();
   }, []);
 
-  const handleTabChange = useCallback((index: number) => {
-    if (index === activeIndex) return;
-    setAnimating(true);
-    setTimeout(() => {
+  const handleTabChange = useCallback(
+    (index: number) => {
+      if (index === activeIndex) return;
       setActiveIndex(index);
-      setAnimating(false);
-    }, 200);
-  }, [activeIndex]);
+    },
+    [activeIndex]
+  );
 
   if (loading) {
     return (
-      <div className="theme-page theme-page-gradient min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-[color:var(--border-strong)] mx-auto mb-4"></div>
-          <p className="theme-soft">Loading Research Areas...</p>
+      <div className="theme-page min-h-screen pt-32 pb-20">
+        <div className="max-w-5xl mx-auto px-5 sm:px-8">
+          <p className="font-mono-academic text-xs uppercase tracking-wider theme-muted">
+            {language === 'zh' ? '正在加载研究方向...' : 'Loading research areas...'}
+          </p>
         </div>
       </div>
     );
@@ -66,12 +62,12 @@ export function ResearchPage() {
 
   if (error || areas.length === 0) {
     return (
-      <div className="theme-page theme-page-gradient min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-red-400 text-xl mb-6">{error || 'No research areas found'}</p>
-          <button 
-            onClick={() => window.location.reload()} 
-            className="theme-icon-button px-6 py-2 rounded-full transition-colors"
+      <div className="theme-page min-h-screen pt-32 pb-20">
+        <div className="max-w-5xl mx-auto px-5 sm:px-8">
+          <p className="text-red-500 text-sm mb-4">{error || 'No research areas found'}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="text-xs font-mono-academic uppercase tracking-wider px-4 py-2 border theme-divider hover:border-[color:var(--border-strong)] transition-colors"
           >
             Retry
           </button>
@@ -80,203 +76,171 @@ export function ResearchPage() {
     );
   }
 
-  const active = areas[activeIndex];
+  const safeIndex = activeIndex >= 0 && activeIndex < areas.length ? activeIndex : 0;
+  const active = areas[safeIndex];
 
   return (
-    <div 
-      className="theme-page theme-page-gradient min-h-screen pt-24 pb-20 relative overflow-hidden"
-    >
+    <div className="theme-page min-h-screen pt-28 pb-24">
+      <div className="max-w-5xl mx-auto px-5 sm:px-8">
+        <BackButton onClick={() => navigateTo('home')} className="md:hidden" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <BackButton onClick={() => navigateTo('home')} className="md:hidden mb-8 transition-all" />
-
-        {/* Page Header */}
-        <div className="text-center mb-16 select-none">
-          <div className="inline-block mb-4">
-              <span 
-                className="theme-pill text-[10px] sm:text-xs tracking-[0.2em] uppercase font-light px-3.5 py-1 rounded-full backdrop-blur-sm"
-                style={{
-                  fontFamily: language === 'zh'
-                    ? '"Microsoft YaHei", "微软雅黑", sans-serif'
-                  : 'inherit',
-                letterSpacing: language === 'zh' ? '0.3em' : '0.2em'
-              }}
-            >
-              {language === 'zh' ? '研究领域' : 'Our Research'}
+        {/* Editorial Page Header */}
+        <header className="pb-10 mb-12 border-b theme-divider">
+          <p className="academic-kicker mb-3">
+            {language === 'zh' ? '研究方向 · RCV LAB' : 'Research · RCV Lab'}
+          </p>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <h1 className="font-serif-academic text-3xl sm:text-5xl font-normal tracking-tight text-[color:var(--foreground)]">
+              {t('research.title')}
+            </h1>
+            <span className="font-mono-academic text-xs theme-muted tabular-nums">
+              {String(areas.length).padStart(2, '0')} {language === 'zh' ? '个核心方向' : 'focus areas'}
             </span>
           </div>
-          
-          <h1 
-            className="text-4xl md:text-6xl font-extralight tracking-wide text-[color:var(--foreground)] leading-tight block"
-            style={{
-              fontWeight: 200,
-              letterSpacing: language === 'zh' ? '0.08em' : '0.04em',
-              fontFamily: language === 'zh'
-                ? '"Microsoft YaHei", "微软雅黑", sans-serif'
-                : 'inherit',
-            }}
-          >
-            {t('research.title')}
-          </h1>
-        </div>
+        </header>
 
-        {/* Desktop View: Sidebar + Detail Panel */}
-        <div className="hidden lg:flex gap-8 items-start">
-          {/* Left Sidebar Tabs */}
-          <div className="w-80 flex-shrink-0">
-            <div
-              className="theme-surface rounded-2xl overflow-hidden sticky top-28"
-              style={{
-                backdropFilter: 'blur(20px)',
-              }}
-            >
+        {/* Desktop View: Index Sidebar + Editorial Detail */}
+        <div className="hidden lg:grid lg:grid-cols-12 gap-12 items-start">
+          {/* Left Index */}
+          <aside className="col-span-4 sticky top-24">
+            <nav className="border-t theme-divider divide-y divide-[var(--border)]">
               {areas.map((area, i) => {
-                const isActive = i === activeIndex;
+                const isActive = i === safeIndex;
                 return (
                   <button
                     key={i}
                     onClick={() => handleTabChange(i)}
-                    className={`relative w-full text-left px-6 py-5 transition-all duration-300 flex items-center justify-between group border-b theme-divider last:border-b-0 overflow-hidden ${
-                      isActive 
-                        ? 'bg-[var(--overlay-strong)] shadow-[inset_2px_0_0_0_rgba(203,116,59,0.8)]' 
-                        : 'hover:bg-[var(--overlay)] hover:translate-x-1'
+                    className={`relative w-full text-left py-4 pl-4 pr-3 transition-colors flex items-baseline gap-3 ${
+                      isActive
+                        ? 'text-[color:var(--foreground)] bg-[var(--background-subtle)]'
+                        : 'theme-muted hover:text-[color:var(--foreground)] hover:bg-[var(--overlay)]'
                     }`}
                   >
                     {isActive && (
-                      <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-[#CB743B] shadow-[0_0_10px_rgba(203,116,59,0.5)]" />
+                      <span className="absolute left-0 top-0 bottom-0 w-[2px] bg-[var(--accent-academic)]" />
                     )}
-                    <div className="flex-1 min-w-0 z-10">
-                        <p
-                          className={`text-sm font-semibold transition-colors duration-200 ${
-                            isActive ? 'text-[color:var(--foreground)]' : 'theme-muted group-hover:text-[color:var(--foreground-soft)]'
-                          }`}
-                        >
-                        {language === 'zh' ? area.meta.title_zh : area.meta.title}
-                      </p>
-                    </div>
+                    <span className="font-mono-academic text-[11px] opacity-70 tabular-nums">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span className={`text-sm leading-snug ${isActive ? 'font-medium' : 'font-normal'}`}>
+                      {language === 'zh' ? area.meta.title_zh : area.meta.title}
+                    </span>
                   </button>
                 );
               })}
-            </div>
-          </div>
+            </nav>
+          </aside>
 
-          {/* Right Detail Panel */}
-          <div
-            className={`theme-surface flex-1 rounded-2xl overflow-hidden min-h-[600px] flex flex-col transition-all duration-300 ${
-              animating ? 'opacity-0 translate-y-2' : 'opacity-100 translate-y-0'
-            }`}
-            style={{
-              backdropFilter: 'blur(32px)',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
-            }}
-          >
-            {/* Header / Image Area */}
-            <div className="relative h-[400px] overflow-hidden">
-              <ImageWithFallback
-                src={active.meta.image}
-                alt={active.meta.title}
-                className="w-full h-full rounded-none"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--background)] via-transparent to-transparent opacity-80" />
-              <div className="absolute bottom-0 left-0 right-0 p-10">
-                <h2 className="text-4xl font-bold text-white drop-shadow-lg">
-                  {language === 'zh' ? active.meta.title_zh : active.meta.title}
-                </h2>
+          {/* Right Content */}
+          <article className="col-span-8 space-y-8">
+            <div className="space-y-3">
+              <span className="font-mono-academic text-xs theme-muted">
+                {String(safeIndex + 1).padStart(2, '0')} / {String(areas.length).padStart(2, '0')}
+              </span>
+              <h2 className="font-serif-academic text-3xl font-normal text-[color:var(--foreground)] leading-snug">
+                {language === 'zh' ? active.meta.title_zh : active.meta.title}
+              </h2>
+            </div>
+
+            {active.meta.image && (
+              <div className="overflow-hidden rounded-sm border theme-divider bg-[var(--background-subtle)] aspect-[16/9]">
+                <ImageWithFallback
+                  src={active.meta.image}
+                  alt={active.meta.title}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
+
+            <div className="markdown-custom-wrapper">
+              <div className="markdown-body">
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  rehypePlugins={[rehypeRaw]}
+                  components={{
+                    img: ({ src, alt, ...props }) => (
+                      <ImageWithFallback src={src} alt={alt} {...props} />
+                    ),
+                  }}
+                >
+                  {language === 'zh' ? active.description.zh : active.description.en}
+                </ReactMarkdown>
               </div>
             </div>
 
-            {/* Content Area */}
-            <div className="p-10 space-y-10">
-              {/* Description */}
-              <div className="max-w-4xl markdown-custom-wrapper">
-                <div className="markdown-body p-0 bg-transparent theme-soft">
-                  <ReactMarkdown 
-                    remarkPlugins={[remarkGfm]} 
+            {active.keywords.length > 0 && (
+              <div className="pt-6 border-t theme-divider">
+                <p className="academic-kicker mb-3">
+                  {language === 'zh' ? '关键词' : 'Keywords'}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {active.keywords.map((kw, ki) => (
+                    <span
+                      key={ki}
+                      className="font-mono-academic text-[11.5px] px-2.5 py-1 rounded-sm bg-[var(--background-subtle)] border theme-divider theme-soft"
+                    >
+                      {language === 'zh' ? kw.zh : kw.en}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </article>
+        </div>
+
+        {/* Mobile View: Clean Hairline Stack */}
+        <div className="lg:hidden divide-y divide-[var(--border)]">
+          {areas.map((area, i) => (
+            <article key={i} className="py-10 first:pt-0 space-y-5">
+              <div>
+                <span className="font-mono-academic text-[11px] theme-muted block mb-1.5">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <h2 className="font-serif-academic text-2xl font-normal text-[color:var(--foreground)]">
+                  {language === 'zh' ? area.meta.title_zh : area.meta.title}
+                </h2>
+              </div>
+
+              {area.meta.image && (
+                <div className="overflow-hidden rounded-sm border theme-divider bg-[var(--background-subtle)] aspect-[16/9]">
+                  <ImageWithFallback
+                    src={area.meta.image}
+                    alt={area.meta.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+
+              <div className="markdown-custom-wrapper">
+                <div className="markdown-body">
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
                     rehypePlugins={[rehypeRaw]}
                     components={{
                       img: ({ src, alt, ...props }) => (
                         <ImageWithFallback src={src} alt={alt} {...props} />
-                      )
+                      ),
                     }}
                   >
-                    {language === 'zh' ? active.description.zh : active.description.en}
+                    {language === 'zh' ? area.description.zh : area.description.en}
                   </ReactMarkdown>
                 </div>
               </div>
 
-              <div>
-                {/* Keywords */}
-                <div>
-                  <div className="flex items-center gap-2 mb-4">
-                    <Tag className="h-4 w-4 text-[#CB743B]/60" />
-                    <span className="text-lg font-semibold tracking-wider text-[color:var(--foreground-soft)]">
-                      {language === 'zh' ? '领域关键词' : 'Keywords'}
+              {area.keywords.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-2">
+                  {area.keywords.map((kw, ki) => (
+                    <span
+                      key={ki}
+                      className="font-mono-academic text-[11px] px-2 py-0.5 rounded-sm bg-[var(--background-subtle)] border theme-divider theme-muted"
+                    >
+                      {language === 'zh' ? kw.zh : kw.en}
                     </span>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {active.keywords.map((kw, ki) => (
-                        <span
-                          key={ki}
-                          className="theme-pill px-4 py-1.5 rounded-lg text-xs font-medium transition-colors hover:bg-[var(--overlay-strong)] hover:text-[color:var(--foreground)]"
-                        >
-                        {language === 'zh' ? kw.zh : kw.en}
-                      </span>
-                    ))}
-                  </div>
+                  ))}
                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile View: Simple vertical stack */}
-        <div className="lg:hidden flex flex-col gap-8">
-           {areas.map((area, i) => (
-              <div 
-                key={i}
-                className="theme-surface rounded-2xl overflow-hidden"
-                style={{ backdropFilter: 'blur(20px)' }}
-              >
-                 <ImageWithFallback src={area.meta.image} alt={area.meta.title} className="w-full h-56" />
-                 <div className="p-6">
-                  <h2 className="text-xl font-bold text-[color:var(--foreground)] mb-4">
-                     {language === 'zh' ? area.meta.title_zh : area.meta.title}
-                   </h2>
-                  <div className="theme-soft text-sm leading-relaxed mb-6 markdown-custom-wrapper">
-                    <div className="markdown-body p-0 bg-transparent theme-soft">
-                      <ReactMarkdown 
-                        remarkPlugins={[remarkGfm]} 
-                        rehypePlugins={[rehypeRaw]}
-                        components={{
-                          img: ({ src, alt, ...props }) => (
-                            <ImageWithFallback src={src} alt={alt} {...props} />
-                          )
-                        }}
-                      >
-                        {language === 'zh' ? area.description.zh : area.description.en}
-                      </ReactMarkdown>
-                    </div>
-                  </div>
-                  {/* Mobile Keywords */}
-                  <div className="mb-6">
-                    <div className="flex items-center gap-2 mb-3">
-                      <Tag className="h-4 w-4 text-[#CB743B]/80" />
-                      <span className="text-base font-semibold tracking-wider text-[color:var(--foreground-soft)]">
-                        {language === 'zh' ? '关键词' : 'Keywords'}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {area.keywords.map((kw, ki) => (
-                        <span key={ki} className="theme-pill text-xs px-3 py-1.5 rounded-lg backdrop-blur-sm shadow-sm">
-                          {language === 'zh' ? kw.zh : kw.en}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                </div>
-             </div>
-           ))}
+              )}
+            </article>
+          ))}
         </div>
       </div>
     </div>

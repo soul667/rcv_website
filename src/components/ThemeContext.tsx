@@ -21,14 +21,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     root.setAttribute('data-theme', theme);
   }, [theme]);
 
-  // Initialize theme from localStorage or system preference
+  // Initialize theme from localStorage (default to archival light mode)
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') as Theme;
-    if (savedTheme) {
+    const savedTheme = localStorage.getItem('theme') as Theme | null;
+    if (savedTheme === 'light' || savedTheme === 'dark') {
       setThemeState(savedTheme);
-    } else {
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      setThemeState(systemTheme);
     }
   }, []);
 

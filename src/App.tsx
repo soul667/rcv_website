@@ -30,9 +30,9 @@ function AppContent() {
   };
 
   return (
-    <div className="theme-page min-h-screen">
+    <div className="theme-page min-h-screen flex flex-col">
       <Header />
-      <main>
+      <main className="flex-1">
         {renderPage()}
       </main>
       <Footer />
