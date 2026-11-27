@@ -54,10 +54,10 @@ type SocialLink = {
 const YouTubeEmbed = ({ videoId, title }: YouTubeEmbedProps) => (
   <div className="my-8 w-full flex justify-center">
     <div
-      className="border theme-divider rounded-sm overflow-hidden bg-[var(--background-subtle)]"
+      className="overflow-hidden bg-[var(--background-subtle)]"
       style={{
         width: '100%',
-        maxWidth: '960px',
+        maxWidth: '900px',
         aspectRatio: '16/9',
       }}
     >
@@ -235,29 +235,26 @@ export function MemberProfile({ member, previousPage }: MemberProfileProps) {
   const hasEmailInSocial = socialLinks.some((item) => item.icon.toLowerCase() === 'envelope');
 
   return (
-    <div className="theme-page min-h-screen pt-28 pb-24">
-      <div className="max-w-4xl mx-auto px-5 sm:px-8">
+    <div className="theme-page min-h-screen pt-32 pb-24">
+      <div className="max-w-4xl mx-auto px-6 sm:px-8">
         <BackButton onClick={handleBack} label={t('team.backToTeam')} />
 
         {/* Academic CV Header */}
-        <header className="flex flex-col-reverse sm:flex-row justify-between gap-8 pb-10 mb-10 border-b theme-divider sm:items-start items-start">
+        <header className="flex flex-col-reverse sm:flex-row justify-between gap-8 pb-10 mb-10 border-b theme-divider items-start">
           <div className="flex-1 min-w-0">
-            <p className="academic-kicker mb-2">
-              {language === 'zh' ? '个人主页 · RCV LAB' : 'Member Profile · RCV Lab'}
-            </p>
-            <h1 className="font-serif-academic text-3xl sm:text-4xl font-normal tracking-tight text-[color:var(--foreground)] mb-2">
+            <h1 className="font-serif-academic text-3xl sm:text-[40px] font-normal tracking-[-0.02em] text-[color:var(--foreground)] mb-2">
               {language === 'zh' ? member.name : member.nameEn}
             </h1>
-            <p className="text-base theme-soft mb-6">
+            <p className="text-[15.5px] theme-soft mb-5">
               {language === 'zh' ? member.title : member.titleEn}
             </p>
 
-            {/* Inline Contact / Links */}
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs font-mono-academic">
+            {/* Quiet Inline Links */}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13.5px]">
               {member.email && !hasEmailInSocial && (
                 <a
                   href={`mailto:${member.email}`}
-                  className="inline-flex items-center gap-1.5 theme-soft hover:text-[color:var(--accent-academic)] transition-colors"
+                  className="inline-flex items-center gap-1.5 theme-muted hover:text-[color:var(--accent-academic)] transition-colors"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   <span>{member.email}</span>
@@ -272,7 +269,7 @@ export function MemberProfile({ member, previousPage }: MemberProfileProps) {
                     href={item.link}
                     target={isMail ? undefined : '_blank'}
                     rel={isMail ? undefined : 'noopener noreferrer'}
-                    className="inline-flex items-center gap-1.5 theme-soft hover:text-[color:var(--accent-academic)] transition-colors"
+                    className="inline-flex items-center gap-1.5 theme-muted hover:text-[color:var(--accent-academic)] transition-colors"
                   >
                     <IconComponent className="h-3.5 w-3.5" />
                     <span>{getSocialLabel(item.icon, item.link)}</span>
@@ -282,12 +279,11 @@ export function MemberProfile({ member, previousPage }: MemberProfileProps) {
             </div>
           </div>
 
-          {/* Portrait */}
           <div className="flex-shrink-0">
             <ImageWithFallback
               src={member.image}
               alt={member.name}
-              className="w-28 h-28 sm:w-32 sm:h-32 rounded-sm object-cover border theme-divider bg-[var(--background-subtle)]"
+              className="w-28 h-28 sm:w-32 sm:h-32 object-cover bg-[var(--background-subtle)] border theme-divider"
               loading="lazy"
             />
           </div>
@@ -326,11 +322,11 @@ export function MemberProfile({ member, previousPage }: MemberProfileProps) {
                   }
 
                   return (
-                    <div className="my-6 flex flex-col items-center justify-center w-full">
+                    <span className="my-6 flex flex-col items-center justify-center w-full">
                       <ImageWithFallback
                         src={imageSrc}
                         alt={alt || 'Research image'}
-                        className="rounded-sm border theme-divider"
+                        className="border theme-divider"
                         style={{
                           maxWidth: width ? `min(100%, ${width}px)` : '100%',
                           height: 'auto',
@@ -339,7 +335,7 @@ export function MemberProfile({ member, previousPage }: MemberProfileProps) {
                         }}
                         {...props}
                       />
-                    </div>
+                    </span>
                   );
                 },
                 'youtube-embed': ({

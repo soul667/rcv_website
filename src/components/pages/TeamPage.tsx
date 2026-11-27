@@ -19,10 +19,10 @@ export function TeamPage({ onMemberClick }: TeamPageProps) {
 
   return (
     <div className="theme-page min-h-screen pt-24">
-      <div className="max-w-5xl mx-auto px-5 sm:px-8">
+      <div className="max-w-4xl mx-auto px-6 sm:px-8">
         <BackButton onClick={() => navigateTo('home')} className="md:hidden" />
       </div>
-      <TeamMembers onMemberClick={handleMemberClick} sectionClassName="theme-page pt-4 pb-24" />
+      <TeamMembers onMemberClick={handleMemberClick} sectionClassName="theme-page pt-8 pb-24" />
     </div>
   );
 }

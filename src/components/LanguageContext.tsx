@@ -37,7 +37,7 @@ const translations = {
     // Team Section
     'team.title': 'Lab Members',
     'team.faculty': 'Faculty Members',
-    'team.phd': 'Ph.D Students',
+    'team.phd': 'Ph.D. Students',
     'team.master': 'Master Students',
     'team.researchAssociates': 'Research Associates',
     'team.researchAssistants': 'Research Assistants',

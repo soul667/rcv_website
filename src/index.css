@@ -3,24 +3,10 @@
 @import "./styles/globals.css";
 
 @theme {
-  --color-brand-orange: #B85D2B;
+  --color-brand-orange: #9A4419;
 }
 
-[data-theme="light"] {
-  --b1: 45 20% 98%;
-  --b2: 40 14% 95%;
-  --b3: 40 10% 90%;
-  --bc: 210 12% 8%;
-}
-
-[data-theme="dark"] {
-  --b1: 220 14% 6%;
-  --b2: 220 14% 10%;
-  --b3: 220 12% 14%;
-  --bc: 210 16% 94%;
-}
-
-/* Academic Markdown Prose */
+/* Academic Prose */
 .markdown-body {
   background-color: transparent !important;
   color: var(--foreground) !important;
@@ -35,67 +21,64 @@
 
 .markdown-custom-wrapper h1,
 .markdown-custom-wrapper h2,
-.markdown-custom-wrapper h3 {
+.markdown-custom-wrapper h3,
+.markdown-custom-wrapper h4 {
   font-family: var(--font-serif) !important;
   font-weight: 400 !important;
   color: var(--foreground) !important;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   border-bottom: none !important;
 }
 
-.markdown-custom-wrapper h1 {
-  font-size: 1.75rem;
-  line-height: 1.3;
-  margin-top: 2.5rem;
-  margin-bottom: 1rem;
+.markdown-custom-wrapper h1,
+.markdown-custom-wrapper h2 {
+  font-size: 1.45rem;
+  line-height: 1.35;
+  margin-top: 2.25rem;
+  margin-bottom: 0.9rem;
 }
 
-.markdown-custom-wrapper h1:first-child {
+.markdown-custom-wrapper h1:first-child,
+.markdown-custom-wrapper h2:first-child {
   margin-top: 0;
 }
 
-.markdown-custom-wrapper h2 {
-  font-size: 1.375rem;
-  line-height: 1.35;
-  margin-top: 2.25rem;
-  margin-bottom: 0.875rem;
-}
-
-.markdown-custom-wrapper h3 {
-  font-size: 1.125rem;
+.markdown-custom-wrapper h3,
+.markdown-custom-wrapper h4 {
+  font-size: 1.15rem;
   line-height: 1.4;
   margin-top: 1.75rem;
-  margin-bottom: 0.625rem;
+  margin-bottom: 0.65rem;
 }
 
 .markdown-custom-wrapper p {
-  font-size: 1rem;
-  line-height: 1.8;
+  font-size: 0.985rem;
+  line-height: 1.85;
   color: var(--foreground-soft);
   margin-bottom: 1.25rem;
 }
 
 .markdown-custom-wrapper ul {
   list-style-type: disc;
-  padding-left: 1.35rem;
-  margin-bottom: 1.5rem;
-  font-size: 0.975rem;
-  line-height: 1.75;
+  padding-left: 1.25rem;
+  margin-bottom: 1.4rem;
+  font-size: 0.95rem;
+  line-height: 1.8;
   color: var(--foreground-soft);
 }
 
 .markdown-custom-wrapper ol {
   list-style-type: decimal;
-  padding-left: 1.35rem;
-  margin-bottom: 1.5rem;
-  font-size: 0.975rem;
-  line-height: 1.75;
+  padding-left: 1.25rem;
+  margin-bottom: 1.4rem;
+  font-size: 0.95rem;
+  line-height: 1.8;
   color: var(--foreground-soft);
 }
 
 .markdown-custom-wrapper li {
-  margin-top: 0.375rem;
-  margin-bottom: 0.375rem;
+  margin-top: 0.35rem;
+  margin-bottom: 0.35rem;
 }
 
 .markdown-custom-wrapper li p {
@@ -108,19 +91,20 @@
 }
 
 .markdown-custom-wrapper a {
-  color: var(--accent-academic);
+  color: var(--foreground);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--accent-academic) 35%, transparent);
+  text-decoration-color: var(--border-strong);
   text-underline-offset: 3px;
-  transition: text-decoration-color 0.2s ease, opacity 0.2s ease;
+  transition: color 0.18s ease, text-decoration-color 0.18s ease;
 }
 
 .markdown-custom-wrapper a:hover {
+  color: var(--accent-academic);
   text-decoration-color: var(--accent-academic);
 }
 
 .markdown-custom-wrapper blockquote {
-  border-left: 2px solid var(--border-strong);
+  border-left: 1.5px solid var(--border-strong);
   padding-left: 1rem;
   margin: 1.5rem 0;
   color: var(--foreground-muted);
@@ -143,7 +127,7 @@
 .markdown-custom-wrapper th,
 .markdown-custom-wrapper td {
   border-bottom: 1px solid var(--border);
-  padding: 0.625rem 0.75rem;
+  padding: 0.6rem 0.75rem;
   text-align: left;
 }
 

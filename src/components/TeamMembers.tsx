@@ -1,5 +1,4 @@
 import { ImageWithFallback } from './figma/ImageWithFallback';
-import { ChevronLeft, ChevronRight, Mail } from 'lucide-react';
 import { useLanguage } from './LanguageContext';
 import { useState, useEffect } from 'react';
 import { loadAllAuthors, categorizeAuthors, AuthorData } from '../utils/authorLoader';
@@ -39,38 +38,32 @@ function MemberCard({
           onClick?.(member);
         }
       }}
-      className="group flex items-start gap-4 p-4 rounded-sm border border-transparent hover:border-[color:var(--border)] hover:bg-[var(--background-subtle)] transition-colors cursor-pointer"
+      className="group flex items-center gap-4 py-2 cursor-pointer"
     >
       <div
-        className={`flex-shrink-0 overflow-hidden rounded-sm border theme-divider bg-[var(--background-subtle)] ${
-          featured ? 'w-20 h-20 sm:w-24 sm:h-24' : 'w-16 h-16 sm:w-[72px] sm:h-[72px]'
+        className={`flex-shrink-0 overflow-hidden bg-[var(--background-subtle)] border theme-divider ${
+          featured ? 'w-20 h-20' : 'w-14 h-14 sm:w-16 sm:h-16'
         }`}
       >
         <ImageWithFallback
           src={member.image}
           alt={member.name}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          className="w-full h-full object-cover transition-opacity duration-200 group-hover:opacity-90"
           loading="lazy"
         />
       </div>
 
-      <div className="flex-1 min-w-0 pt-0.5">
-        <h4 className="text-[15.5px] font-medium text-[color:var(--foreground)] group-hover:text-[color:var(--accent-academic)] transition-colors truncate">
+      <div className="flex-1 min-w-0">
+        <h4 className="text-[15px] font-medium text-[color:var(--foreground)] group-hover:text-[color:var(--accent-academic)] transition-colors truncate">
           {language === 'zh' ? member.name : member.nameEn}
         </h4>
-        <p className="text-[13px] theme-muted mt-0.5 leading-snug">
+        <p
+          className={`text-[13px] theme-muted mt-0.5 leading-snug ${
+            featured ? 'line-clamp-2' : 'truncate'
+          }`}
+        >
           {language === 'zh' ? member.title : member.titleEn}
         </p>
-        {member.email && (
-          <a
-            href={`mailto:${member.email}`}
-            onClick={(e) => e.stopPropagation()}
-            className="mt-2 inline-flex items-center gap-1.5 text-[11.5px] font-mono-academic theme-muted hover:text-[color:var(--foreground)] transition-colors max-w-full"
-          >
-            <Mail className="w-3 h-3 flex-shrink-0" />
-            <span className="truncate">{member.email}</span>
-          </a>
-        )}
       </div>
     </div>
   );
@@ -93,17 +86,15 @@ function MemberGroup({
 
   return (
     <section className="mb-14">
-      <div className="flex items-baseline justify-between gap-4 pb-3 mb-6 border-b theme-divider">
-        <h3 className="font-serif-academic text-xl sm:text-2xl font-normal text-[color:var(--foreground)]">
+      <div className="flex items-baseline justify-between pb-2.5 mb-6 border-b theme-divider">
+        <h2 className="font-serif-academic text-xl font-normal text-[color:var(--foreground)]">
           {title}
-        </h3>
-        <span className="font-mono-academic text-xs theme-muted tabular-nums">
-          {String(members.length).padStart(2, '0')}
-        </span>
+        </h2>
+        <span className="text-xs theme-muted tabular-nums">{members.length}</span>
       </div>
 
       <div
-        className={`grid gap-2 ${
+        className={`grid gap-x-8 gap-y-4 ${
           featured
             ? 'grid-cols-1 sm:grid-cols-2'
             : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
@@ -198,22 +189,12 @@ export function TeamMembers({
     };
   }, [language]);
 
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % teamCarouselConfig.slides.length);
-  };
-
-  const prevSlide = () => {
-    setCurrentSlide(
-      (prev) => (prev - 1 + teamCarouselConfig.slides.length) % teamCarouselConfig.slides.length
-    );
-  };
-
   if (loading) {
     return (
       <section id="team" className={sectionClassName}>
-        <div className="max-w-5xl mx-auto px-5 sm:px-8">
-          <p className="font-mono-academic text-xs uppercase tracking-wider theme-muted">
-            {language === 'zh' ? '正在加载成员列表...' : 'Loading team members...'}
+        <div className="max-w-4xl mx-auto px-6 sm:px-8">
+          <p className="text-sm theme-muted">
+            {language === 'zh' ? '正在加载...' : 'Loading...'}
           </p>
         </div>
       </section>
@@ -223,7 +204,7 @@ export function TeamMembers({
   if (error) {
     return (
       <section id="team" className={sectionClassName}>
-        <div className="max-w-5xl mx-auto px-5 sm:px-8">
+        <div className="max-w-4xl mx-auto px-6 sm:px-8">
           <p className="text-red-500 text-sm">{error}</p>
         </div>
       </section>
@@ -245,26 +226,23 @@ export function TeamMembers({
 
   return (
     <section id="team" className={sectionClassName}>
-      <div className="max-w-5xl mx-auto px-5 sm:px-8">
-        {/* Editorial Page Header */}
-        <header className="pb-10 mb-10 border-b theme-divider">
-          <p className="academic-kicker mb-3">
-            {language === 'zh' ? '团队成员 · RCV LAB' : 'People · RCV Lab'}
+      <div className="max-w-4xl mx-auto px-6 sm:px-8">
+        {/* Serene Editorial Header */}
+        <header className="pb-8 mb-10 border-b theme-divider">
+          <h1 className="font-serif-academic text-3xl sm:text-[42px] font-normal tracking-[-0.02em] text-[color:var(--foreground)] mb-3">
+            {t('team.title')}
+          </h1>
+          <p className="text-[14.5px] theme-muted">
+            {language === 'zh'
+              ? '点击成员姓名可查看个人学术主页与研究成果。'
+              : 'Select any member to view their biography, research interests, and publications.'}
           </p>
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <h1 className="font-serif-academic text-3xl sm:text-5xl font-normal tracking-tight text-[color:var(--foreground)]">
-              {t('team.title')}
-            </h1>
-            <span className="font-mono-academic text-xs theme-muted tabular-nums">
-              {authors.length} {language === 'zh' ? '位在读与教研成员' : 'active members'}
-            </span>
-          </div>
         </header>
 
-        {/* Framed Group Photo Showcase */}
+        {/* Unframed Group Photo */}
         {activeSlide && (
           <figure className="mb-16">
-            <div className="relative overflow-hidden rounded-sm border theme-divider bg-[var(--background-subtle)] aspect-[16/9] sm:aspect-[21/9]">
+            <div className="relative overflow-hidden bg-[var(--background-subtle)] aspect-[16/9] sm:aspect-[2/1]">
               <ImageWithFallback
                 key={activeSlide.image}
                 src={activeSlide.image}
@@ -273,36 +251,36 @@ export function TeamMembers({
               />
             </div>
 
-            <figcaption className="mt-3 flex items-center justify-between gap-4 text-xs theme-muted">
-              <span className="truncate">
-                {activeSlide.alt || (language === 'zh' ? 'RCV 实验室合影' : 'RCV Lab Group Photo')}
-              </span>
-              {slideCount > 1 && (
-                <div className="flex items-center gap-3 flex-shrink-0">
-                  <span className="font-mono-academic text-[11px] tabular-nums">
-                    {String(currentSlide + 1).padStart(2, '0')} / {String(slideCount).padStart(2, '0')}
+            {slideCount > 1 && (
+              <figcaption className="mt-3 flex items-center justify-between text-xs theme-muted">
+                <span className="truncate opacity-80">
+                  {language === 'zh' ? 'RCV 实验室合影' : 'RCV Lab Group Photo'}
+                </span>
+                <div className="flex items-center gap-3 tabular-nums flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCurrentSlide((prev) => (prev - 1 + slideCount) % slideCount)
+                    }
+                    aria-label="Previous photo"
+                    className="hover:text-[color:var(--foreground)] transition-colors px-1"
+                  >
+                    ←
+                  </button>
+                  <span className="opacity-75">
+                    {currentSlide + 1} / {slideCount}
                   </span>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={prevSlide}
-                      aria-label="Previous photo"
-                      className="inline-flex h-6 w-6 items-center justify-center rounded border border-[color:var(--border)] hover:border-[color:var(--border-strong)] hover:text-[color:var(--foreground)] transition-colors"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={nextSlide}
-                      aria-label="Next photo"
-                      className="inline-flex h-6 w-6 items-center justify-center rounded border border-[color:var(--border)] hover:border-[color:var(--border-strong)] hover:text-[color:var(--foreground)] transition-colors"
-                    >
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentSlide((prev) => (prev + 1) % slideCount)}
+                    aria-label="Next photo"
+                    className="hover:text-[color:var(--foreground)] transition-colors px-1"
+                  >
+                    →
+                  </button>
                 </div>
-              )}
-            </figcaption>
+              </figcaption>
+            )}
           </figure>
         )}
 
@@ -351,15 +329,15 @@ export function TeamMembers({
           onMemberClick={onMemberClick}
         />
 
-        {/* Alumni Section */}
-        <section id="alumni-section" className="pt-4">
-          <div className="flex items-baseline justify-between gap-4 pb-3 mb-6 border-b theme-divider">
-            <h3 className="font-serif-academic text-xl sm:text-2xl font-normal text-[color:var(--foreground)]">
+        {/* Alumni */}
+        <section id="alumni-section" className="pt-2">
+          <div className="pb-2.5 mb-6 border-b theme-divider">
+            <h2 className="font-serif-academic text-xl font-normal text-[color:var(--foreground)]">
               {t('team.alumni')}
-            </h3>
+            </h2>
           </div>
 
-          <div className="markdown-custom-wrapper max-w-4xl">
+          <div className="markdown-custom-wrapper">
             <div className="markdown-body">
               {alumniLoading && <p className="theme-muted text-sm">{t('loading') || 'Loading...'}</p>}
               {alumniError && <p className="text-red-500 text-sm">{alumniError}</p>}
